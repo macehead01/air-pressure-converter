@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>Légnyomás átváltó</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1976d2">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            max-width: 350px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Légnyomás átváltó</h2>
+
+    <input type="number" id="value" placeholder="Írd be az értéket">
+
+    <select id="fromUnit">
+        <option value="psi">PSI</option>
+        <option value="bar">bar</option>
+        <option value="atm">atm</option>
+    </select>
+
+    <select id="toUnit">
+        <option value="bar">bar</option>
+        <option value="psi">PSI</option>
+        <option value="atm">atm</option>
+    </select>
+
+    <button onclick="convert()">Átváltás</button>
+    <button onclick="reset()">Nullázás</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+    function convert() {
+        let value = parseFloat(document.getElementById("value").value);
+        let from = document.getElementById("fromUnit").value;
+        let to = document.getElementById("toUnit").value;
+
+        if (isNaN(value)) {
+            document.getElementById("result").innerText = "Adj meg egy számot!";
+            return;
+        }
+
+        let pascal;
+        if (from === "psi") pascal = value * 6894.76;
+        if (from === "bar") pascal = value * 100000;
+        if (from === "atm") pascal = value * 101325;
+
+        let result;
+        if (to === "psi") result = pascal / 6894.76;
+        if (to === "bar") result = pascal / 100000;
+        if (to === "atm") result = pascal / 101325;
+
+        document.getElementById("result").innerText =
+            "Eredmény: " + result.toFixed(4) + " " + to;
+    }
+
+    function reset() {
+        document.getElementById("value").value = "";
+        document.getElementById("result").innerText = "";
+    }
+
+    // Service Worker regisztrálás
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+    }
+</script>
+
+</body>
+</html>
